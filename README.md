@@ -6,7 +6,9 @@ Placar da noite de jogos de tabuleiro: amigos, partidas, rodadas, vitórias e re
 
 **Abrir:** https://vitorfariasvf.github.io/tabletop-together/
 
-Funciona sem internet depois da primeira abertura. No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início" antes de cadastrar os amigos. Os dados ficam só no aparelho.
+**Baixar para Android:** [tabletop-together.apk](https://github.com/VitorFariasVF/tabletop-together/releases/latest/download/tabletop-together.apk)
+
+Para instalar no Windows, no iPhone ou no iPad, use o botão da página. Funciona sem internet depois da primeira abertura. No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início" antes de cadastrar os amigos. Os dados ficam só no aparelho.
 
 ## Licença
 
