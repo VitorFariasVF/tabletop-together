@@ -1,4 +1,4 @@
-# Caso Aberto 2.1
+# Tabletop Together 3.0
 
 Versão antiga. A atual está em https://github.com/VitorFariasVF/tabletop-together
 
