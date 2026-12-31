@@ -10,6 +10,10 @@ Funciona sem internet depois da primeira abertura. No iPhone, abra no Safari, to
 
 ## Licença
 
-[Apache 2.0](LICENSE). Pode usar, modificar e distribuir, mantendo o crédito e o link para este repositório, como está no [NOTICE](NOTICE).
+Uso livre com crédito visível: [licença MIT com uma condição a mais](LICENSE).
+
+Você pode usar, modificar e distribuir, até comercialmente. Se distribuir ou publicar o app, inteiro ou modificado, mostre dentro dele, num lugar fácil de achar:
+
+> Baseado no Tabletop Together, de VitorFariasVF: https://github.com/VitorFariasVF/tabletop-together
 
 Os nomes dos jogos pertencem aos seus donos. Este projeto não tem ligação com eles.
