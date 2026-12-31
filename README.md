@@ -1,4 +1,4 @@
-# Caso Aberto 2.0
+# Caso Aberto 2.1
 
 Versão antiga. A atual está em https://github.com/VitorFariasVF/tabletop-together
 

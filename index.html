@@ -70,6 +70,11 @@ h1 { flex: 1; font-size: 28px; font-weight: 700; line-height: 1; letter-spacing:
   position: relative; align-self: center; justify-self: start; margin-left: 5px; padding: 4px 5px; line-height: 1.1; overflow-wrap: anywhere;
   cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: color .2s, opacity .2s;
 }
+.ico { flex: none; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nome { display: flex; align-items: center; gap: 7px; text-align: left; font-weight: inherit; }
+.sem-icones .nome .ico { display: none; }
+.nome:active .ico { transform: scale(1.2); }
+.nome .ico { transition: transform .15s; }
 .nome.saiu { opacity: .3; }
 .nome span { background: linear-gradient(var(--carimbo), var(--carimbo)) 0 55% / 0 2px no-repeat; transition: background-size .25s ease-out; }
 .nome::after { content: ""; position: absolute; inset: -4px -6px; border: 3px solid var(--carimbo); border-radius: 52% 46% 55% 44% / 60% 48% 56% 50%; transform: rotate(-2deg); clip-path: inset(-4px 110% -4px -4px); transition: clip-path .5s ease-out; }
@@ -112,13 +117,14 @@ h1 { flex: 1; font-size: 28px; font-weight: 700; line-height: 1; letter-spacing:
 }
 .bloco { display: flex; align-items: flex-start; }
 .bloco span { display: block; max-height: 100%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bloco .ico { position: absolute; right: 7px; bottom: 7px; width: 44px; height: 44px; stroke-width: 1.3; opacity: .55; }
 .bloco.pego { scale: 1.1; rotate: 0deg; z-index: 5; cursor: grabbing; box-shadow: 0 14px 18px rgb(40 25 0 / .4); }
 .bloco.solto { animation: assenta .3s cubic-bezier(.3, 1.6, .5, 1); }
 .bloco.nasce { animation: cola .3s cubic-bezier(.3, 1.6, .5, 1); }
 #criar { position: absolute; right: 10px; bottom: 10px; z-index: 6; min-height: 48px; padding: 0 16px; font-weight: 700; border-radius: 5px; background: #17343A; color: var(--claro); }
 
 /* Carta sendo arrastada */
-#carta { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; padding: 9px 15px; font-weight: 700; background: var(--claro); color: var(--tinta); border-radius: 4px; border-top: 6px solid var(--carimbo); box-shadow: 0 12px 20px rgb(0 0 0 / .4); }
+#carta { display: flex; align-items: center; gap: 8px; position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; padding: 9px 15px; font-weight: 700; background: var(--claro); color: var(--tinta); border-radius: 4px; border-top: 6px solid var(--carimbo); box-shadow: 0 12px 20px rgb(0 0 0 / .4); }
 .arrastando .painel[data-solta]::after { content: attr(data-texto); position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #FFF; background: rgb(23 52 58 / .72); border: 3px dashed #FFF; pointer-events: none; transition: background .15s; }
 .arrastando .painel.alvo::after { background: rgb(35 66 176 / .92); border-style: solid; }
 .arrastando #abas [data-solta] { box-shadow: inset 0 0 0 3px #17343A; }
@@ -141,6 +147,13 @@ dialog label { display: block; margin-top: 14px; font-weight: 700; }
 dialog textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--apagado); border-radius: 3px; background: var(--campo); font-weight: 500; resize: vertical; }
 dialog .acoes { display: flex; gap: 8px; margin-top: 18px; }
 #dBloco { width: min(400px, calc(100% - 24px)); }
+#galeria h3 { margin: 14px 0 6px; font-size: 17px; }
+#galeria div { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+#galeria button { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 9px 3px 7px; font-size: 14px; line-height: 1.1; border: 1px solid var(--pauta); border-radius: 4px; }
+#galeria .ico { width: 34px; height: 34px; }
+#galeria button[aria-pressed=true] { background: #2342B0; border-color: #2342B0; color: #FFF; }
+#galeria button:active { background: var(--toque); }
+#dIcone .acoes { position: sticky; bottom: -18px; padding: 10px 0 18px; margin-bottom: -18px; background: var(--folha); }
 .cores { display: flex; gap: 10px; margin-top: 12px; border: 0; padding: 0; }
 .cores label { margin: 0; }
 .cores input { appearance: none; -webkit-appearance: none; display: block; width: 44px; height: 44px; margin: 0; background: var(--cor); border: 1px solid var(--apagado); border-radius: 2px 2px 12px 2px; cursor: pointer; }
@@ -151,14 +164,16 @@ dialog .acoes { display: flex; gap: 8px; margin-top: 18px; }
 #dCartas legend { font-weight: 700; margin-bottom: 6px; }
 #dCartas fieldset label { position: relative; margin: 0; font-weight: 500; }
 #dCartas input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-#dCartas fieldset span { display: block; padding: 9px 12px; border: 1px solid var(--apagado); border-radius: 4px; transition: background .15s, transform .15s; }
+#dCartas fieldset span { display: flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--apagado); border-radius: 4px; transition: background .15s, transform .15s; }
 #dCartas input:checked + span { background: #2342B0; border-color: #2342B0; color: #FFF; transform: translateY(-3px) rotate(-1.5deg); }
 #dCartas input:focus-visible + span { outline: 3px solid var(--grafite); outline-offset: 2px; }
 #dCartas .acoes { position: sticky; bottom: -18px; padding: 10px 0 18px; margin-bottom: -18px; background: var(--folha); }
 
 #dCaso { text-align: center; overflow: hidden; }
 #carimbao { display: inline-block; margin: 12px 0 20px; padding: 8px 18px; font-size: clamp(30px, 9vw, 46px); font-weight: 700; line-height: 1.05; color: var(--carimbo); border: 6px solid var(--carimbo); border-radius: 8px; rotate: -5deg; animation: carimba .4s .25s cubic-bezier(.5, 0, .9, .5) both; }
-#dCaso dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; text-align: left; font-size: 21px; align-items: baseline; }
+#dCaso dl { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; text-align: left; font-size: 21px; align-items: center; }
+#dCaso dd { display: flex; align-items: center; gap: 10px; }
+#dCaso .ico { width: 42px; height: 42px; color: var(--carimbo); animation: cola .3s .7s cubic-bezier(.3, 1.6, .5, 1) both; }
 #dCaso dt { color: var(--apagado); font-size: 17px; } #dCaso dd { font-weight: 700; }
 
 #aviso { position: fixed; z-index: 60; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 16px; background: #1F292B; color: var(--claro); border-radius: 5px; transition: .2s; width: max-content; max-width: 90%; }
@@ -287,6 +302,13 @@ dialog .acoes { display: flex; gap: 8px; margin-top: 18px; }
   <div class="acoes"><button type="button" id="apagarNota">Apagar</button><button class="principal" value="ok">Salvar nota</button></div>
 </form></dialog>
 
+<dialog id="dIcone" aria-labelledby="tIcone"><form method="dialog">
+  <h2 id="tIcone"></h2>
+  <p>Escolha o ícone desta carta.</p>
+  <div id="galeria"></div>
+  <div class="acoes"><button>Cancelar</button><button value="auto">Usar o automático</button></div>
+</form></dialog>
+
 <dialog id="dCaso" aria-labelledby="carimbao"><form method="dialog">
   <h2 id="carimbao">Caso encerrado</h2>
   <dl></dl>
@@ -294,6 +316,70 @@ dialog .acoes { display: flex; gap: 8px; margin-top: 18px; }
 </form></dialog>
 <div id="aviso" role="status"></div>
 
+<script id="icones">
+// Biblioteca própria de ícones: traço de caneta em 24x24, sem preenchimento.
+// Para acrescentar um: grupo (suspeitos, armas ou locais), nome, palavras que o escolhem sozinho (sem acento) e o traço.
+const O = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const ICONES = {
+  flor: ['suspeitos', 'Flor', /branca|flor/, O(12, 9, 2.3) + 'M9.800 8C6 7 6 3 9 3c2 0 3 1.500 3 3.500M14.200 8C18 7 18 3 15 3c-2 0-3 1.500-3 3.500M9.800 10C6 10.500 6 15 9 15c2 0 3-1.500 3-3.500M14.200 10C18 10.500 18 15 15 15c-2 0-3-1.500-3-3.500M12 14v8M12 20c2.500 0 4-1 4.500-3'],
+  estetoscopio: ['suspeitos', 'Estetoscópio', /violeta|medic|doutor/, 'M6 3H4v5a5 5 0 0 0 10 0V3h-2M9 13v3a5 5 0 0 0 10 0v-2' + O(19, 12, 2)],
+  gravata: ['suspeitos', 'Gravata-borboleta', /james|mordomo/, 'M9.500 10 3 6v12l6.500-4M14.500 10 21 6v12l-6.500-4M9.500 9h5v6h-5z'],
+  bigode: ['suspeitos', 'Bigode', /bigode|sargento/, 'M12 10c-2-2.500-5-2-6 .5-1 2.500-2.500 3-4 2C2.500 16 5 17.500 8 17c2.200-.4 3.500-1.800 4-3.500.5 1.700 1.800 3.100 4 3.500 3 .5 5.500-1 6-4.500-1.500 1-3 .5-4-2-1-2.500-4-3-6-.5z'],
+  balanca: ['suspeitos', 'Balança', /marinho|advogad|juiz/, 'M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM2 14a3 3 0 0 0 6 0M16 14a3 3 0 0 0 6 0'],
+  rosa: ['suspeitos', 'Rosa', /rosa|dancarina/, 'M12 14c-4 0-6-2.500-6-6 2 0 2.500-1 3-2.500C10 7 11 7 12 4c1 3 2 3 3 1.500.5 1.500 1 2.500 3 2.500 0 3.500-2 6-6 6M9 8.500c.5 1.800 1.500 2.500 3 2.500s2.500-.7 3-2.500M12 14v8M12 19.500c-2.500 0-4-1-4.500-3'],
+  lampiao: ['suspeitos', 'Lampião', /soturno|coveiro/, 'M9 8h6l1.500 10h-9zM7 22h10M8 18l-.5 4M16 18l.5 4M10 8V6h4v2M8 8C5.500 4.500 8.500 2 12 2s6.500 2.500 4 6M12 15.500c-2-1.200 0-2.500 0-4.500 0 2 2 3.300 0 4.500'],
+  chef: ['suspeitos', 'Chapéu de chef', /gourmet|chef|cozinheir/, 'M7 14a4 4 0 1 1 .5-7.900 5 5 0 0 1 9 0A4 4 0 1 1 17 14v7H7zM7 17.500h10'],
+  medalha: ['suspeitos', 'Medalha', /mostarda|coronel|general/, 'M5 2l4.500 8M9 2l3 6 3-6M19 2l-4.500 8M5 2h4M15 2h4' + O(12, 15.5, 5.5)],
+  oculos: ['suspeitos', 'Óculos', /black|professor/, O(6.5, 14, 4) + O(17.5, 14, 4) + 'M10.500 13.500c1-1 2-1 3 0M2.500 13 4 7M21.500 13 20 7'],
+  cartola: ['suspeitos', 'Cartola', /fortuna|conde|barao/, 'M7 17V4h10v13M2 16.500c3 3.500 17 3.500 20 0M7 13h10'],
+  coroa: ['suspeitos', 'Coroa', /rainha|rei\b|condessa/, 'M4 17 2 7l5.500 4L12 4l4.500 7L22 7l-2 10zM4 21h16'],
+  cachimbo: ['suspeitos', 'Cachimbo', /detetive|inspetor/, 'M22 6h-3l-7 7V10H3v5a4.500 4.500 0 0 0 8.500 2L20 8.500M6 7c1.500-1.500-1-2.500.5-4.500M10 7c1.500-1.500-1-2.500.5-4.500'],
+  pessoa: ['suspeitos', 'Pessoa', /(?!)/, O(12, 8, 4) + 'M4 21c0-5 3.500-7 8-7s8 2 8 7'],
+
+  frasco: ['armas', 'Frasco químico', /quimic|acido/, 'M9 3h6M10 3v6L4.500 18.500A1.700 1.700 0 0 0 6 21h12a1.700 1.700 0 0 0 1.500-2.500L14 9V3M7.500 14h9M10 17.500h.01M14 17.500h.01'],
+  espingarda: ['armas', 'Espingarda', /espingarda|rifle|carabina/, 'M2 8h13l7 4v5l-7-4.500H9L8 11H2zM10.500 12.500V15H14v-2.500M4.500 8V6.500'],
+  faca: ['armas', 'Faca', /faca|punhal|adaga/, 'M21 3c.5 5-2.500 10-7.500 13L9 11.500zM8 11l6.500 6.500M8.700 13 3 18.500 5.500 21l5.700-5.700'],
+  pa: ['armas', 'Pá', /^pa$|\bpa\b/, 'M9 2h6M12 2v10M7 12h10v3c0 3.500-3 6-5 7-2-1-5-3.500-5-7z'],
+  pecabra: ['armas', 'Pé de cabra', /cabra/, 'M7 21V8a5 5 0 0 1 10 0v2l-3 1.500M17 10l2 2.500M10 21V8a2 2 0 0 1 4 0M7 21l-1 1.500M10 21l1 1.500M7 21h3'],
+  soco: ['armas', 'Soco inglês', /soco/, O(4.8, 9, 2.4) + O(9.6, 7.8, 2.4) + O(14.4, 7.8, 2.4) + O(19.2, 9, 2.4) + 'M3.500 11.200c.5 3 3.500 3 4.500 6.300h8c1-3.300 4-3.300 4.500-6.300'],
+  tesoura: ['armas', 'Tesoura', /tesoura/, O(6, 18.5, 3) + O(18, 18.5, 3) + 'M7.800 16 17 3M16.200 16 7 3M12 9.900v.01'],
+  veneno: ['armas', 'Veneno', /veneno/, 'M10 2h4v4l3.500 3v11a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V9L10 6zM9.500 2h5M9.500 12.500l5 5M14.500 12.500l-5 5'],
+  corda: ['armas', 'Corda', /corda/, O(11, 9, 7) + O(11, 9, 3.5) + 'M17 13c3 2 0 4 2 7M19 20l-2 2M19 20l2 1.500'],
+  castical: ['armas', 'Castiçal', /castical|vela/, 'M9.500 10h5v8h-5zM12 10V8.500M12 8.500c-2.500-1.500 0-3.500 0-6.500 0 3 2.500 5 0 6.500M5 18h14M12 18v4M8 22h8'],
+  chaveinglesa: ['armas', 'Chave inglesa', /chave/, 'M5.500 3a5.500 5.500 0 0 0 4 9V20a2.500 2.500 0 0 0 5 0v-8a5.500 5.500 0 0 0 4-9L15 7H9z'],
+  cano: ['armas', 'Cano', /\bcano\b/, 'M3 3h7v3.500H3zM4.500 6.500V13a6 6 0 0 0 6 6H16M8.500 6.500V13a2 2 0 0 0 2 2H16M16 13.500h4v7h-4z'],
+  revolver: ['armas', 'Revólver', /revolver|pistola/, 'M2 6h20v5h-9.500l-1 3H8l-2 7H2l2.200-9L2 10zM11.500 14c2 0 3-1 3-3M20 6V4.500'],
+  martelo: ['armas', 'Martelo', /martelo|marreta/, 'M4 4h11l5 4v2H4zM8.500 10v12h4V10'],
+  alvo: ['armas', 'Alvo', /(?!)/, O(12, 12, 8) + O(12, 12, 3) + 'M12 1.500V6M12 18v4.500M1.500 12H6M18 12h4.500'],
+
+  banco: ['locais', 'Banco', /banco/, 'M3 9 12 3l9 6zM5.500 9v9M10 9v9M14 9v9M18.500 9v9M4 18h16M3 21h18'],
+  boate: ['locais', 'Globo de luz', /boate|festa|danca/, O(12, 14.5, 7) + 'M12 7.500V2M5 14.500h14M12 7.500c-4 4-4 10 0 14M12 7.500c4 4 4 10 0 14M20 2.500v4M18 4.500h4'],
+  cemiterio: ['locais', 'Lápide', /cemiterio/, 'M6 21V10a6 6 0 0 1 12 0v11M3 21h18M12 8v8M9.500 10.500h5'],
+  trem: ['locais', 'Trem', /trem|estacao|metro/, 'M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M5 11h14M12 3v8M8.500 14.500h.01M15.500 14.500h.01M8 18l-2.500 4M16 18l2.500 4M7 20.500h10'],
+  vaso: ['locais', 'Vaso de flores', /flor/, 'M6 15h12l-1.500 7h-9zM12 15V9M12 15c-.5-3-2.500-4-5.500-4.500M12 15c.5-3 2.500-4 5.500-4.500' + O(12, 6, 3) + O(4.8, 9, 1.8) + O(19.2, 9, 1.8)],
+  hospital: ['locais', 'Hospital', /hospital|clinica|farmacia/, 'M4 21V4h16v17M2 21h20M12 7v6M9 10h6M10 21v-4h4v4'],
+  cama: ['locais', 'Cama', /hotel|quarto|pousada/, 'M3 20V5M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7.500v6' + O(6.8, 12, 1.8)],
+  mansao: ['locais', 'Mansão', /mansao|casa|hall/, 'M1.500 11 7 5l5 6 5-6 5.500 6M4 9v12h16V9M10 21v-4a2 2 0 0 1 4 0v4M7 13.500h.01M17 13.500h.01M2.500 21h19'],
+  praca: ['locais', 'Praça', /praca|parque|jardim|campo/, O(8, 8.5, 5) + 'M8 21V9M8 13l2-2M14 15h8M14 18h8M15 18v3M21 18v3M3 21h9'],
+  prefeitura: ['locais', 'Prefeitura', /prefeitura|escola|delegacia/, 'M12 8V2l5 1.700L12 5.500M3 13l9-5 9 5M5 13v8M19 13v8M2.500 21h19M9.500 21v-5h5v5'],
+  talheres: ['locais', 'Talheres', /restaurante|jantar|lanchonete/, 'M7 2v20M4 2v5a3 3 0 0 0 6 0V2M17 22V2c-3 1.500-4 5-4 12h4'],
+  livro: ['locais', 'Livro', /biblioteca|livraria/, 'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zM12 6v14'],
+  panela: ['locais', 'Panela', /cozinha/, 'M5 10h14v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2 13h3M19 13h3M4 7h16M12 7V4.500'],
+  musica: ['locais', 'Música', /musica|teatro/, 'M9 18V5l11-2v13' + O(6, 18, 3) + O(17, 16, 3)],
+  dado: ['locais', 'Dado', /jogos|cassino/, 'M4 4h16v16H4zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01'],
+  maleta: ['locais', 'Maleta', /escritorio|aeroporto/, 'M3 8h18v12H3zM9 8V4.500h6V8M3 13h18M12 12v2.500'],
+  sofa: ['locais', 'Sofá', /sala|estar/, 'M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v6H2zM5 19v2M19 19v2'],
+  igreja: ['locais', 'Igreja', /igreja|capela/, 'M12 1.500V8M10 4h4M5 21v-8l7-5 7 5v8M2.500 21h19M10 21v-4a2 2 0 0 1 4 0v4'],
+  carro: ['locais', 'Carro', /garagem|posto|oficina/, 'M3 17v-5l2.500-6h13L21 12v5zM3 12h18M6.500 14.500h.01M17.500 14.500h.01M5 17v3M19 17v3'],
+  lugar: ['locais', 'Lugar', /(?!)/, 'M12 22c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12' + O(12, 10, 2.5)],
+};
+// O ícone escolhido pela pessoa; senão, o que combina com o nome; senão, o genérico da lista.
+function iconeDe(k, c) {
+  if (c.i in ICONES) return c.i;
+  const nome = c.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return Object.keys(ICONES).find(i => ICONES[i][0] === k && ICONES[i][2].test(nome)) || { suspeitos: 'pessoa', armas: 'alvo', locais: 'lugar' }[k];
+}
+</script>
 <script id="logica">
 const ABAS = { suspeitos: 'Suspeitos', armas: 'Armas', locais: 'Locais' };
 const PADRAO = {
@@ -405,6 +491,7 @@ function avisar(texto) {
   clearTimeout(avisar.t); avisar.t = setTimeout(() => $('#aviso').classList.remove('ver'), 3000);
 }
 const marca = (v, nova) => v ? `<svg class="marca m${v} ${nova ? 'nova' : ''}" viewBox="0 0 25 25" aria-hidden="true">${TRACOS[v].map(d => `<path pathLength="1" d="${d}"/>`).join('')}</svg>` : '';
+const icone = i => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[i][3]}"/></svg>`;
 function el(tag, classe = '', texto = '') {
   const x = document.createElement(tag); x.className = classe; x.textContent = texto; return x;
 }
@@ -416,6 +503,9 @@ function medir() {
   raiz.classList.toggle('tablet', tablet); raiz.classList.toggle('largo', largo);
   raiz.classList.toggle('medio', tablet && !largo && innerWidth >= 960);
   abrir(aba, false);
+  // Com muitos jogadores o nome precisa do espaço todo.
+  const folha = tablet ? $('#p-suspeitos .corpo').clientWidth : $('#pasta').clientWidth - 18;
+  raiz.classList.toggle('sem-icones', folha - n * parseInt(getComputedStyle(raiz).getPropertyValue('--cela')) < 124);
 }
 addEventListener('resize', medir);
 
@@ -446,8 +536,10 @@ function montar() {
     const topo = el('div', 'linha topo'), restam = el('b');
     topo.append(restam, ...e.jogadores.map(j => el('span', '', j)));
     const itens = e[k].map((c, r) => {
-      const l = el('div', 'linha'), nome = el('div', 'nome');
-      nome.append(el('span', '', c.nome)); nome.dataset.k = k;
+      const l = el('div', 'linha'), nome = el('button', 'nome');
+      nome.innerHTML = icone(iconeDe(k, c)); nome.append(el('span', '', c.nome)); nome.dataset.k = k;
+      nome.setAttribute('aria-label', `${c.nome}: trocar ícone`);
+      nome.onclick = () => { if (Date.now() - largou > 400) escolherIcone(k, r); };
       l.append(nome, ...e.jogadores.map((j, i) => {
         const b = el('button', 'cela'); let antes;
         b.onclick = () => { mudar(() => { const m = e[k][r].m; m[i] = (m[i] + 1) % 4; }); acender(l); acender(topo.children[i + 1]); };
@@ -479,7 +571,7 @@ function montar() {
   for (const k in ABAS) opcoes(f[k], 'Escolha', e[k].map(c => c.nome));
 }
 function atualizar() {
-  const forma = JSON.stringify([e.jogadores, ...Object.keys(ABAS).map(k => e[k].map(c => c.nome))]);
+  const forma = JSON.stringify([e.jogadores, ...Object.keys(ABAS).map(k => e[k].map(c => [c.nome, c.i]))]);
   if (forma !== montado) { montar(); montado = forma; }
   pintores.forEach(p => p()); listar(); colar(); nasceu = solto = null;
   $('#desfazer').disabled = !desfeitos.length;
@@ -494,7 +586,10 @@ function encerrar() {
   const s = solucao(e), nome = String(s);
   if (nome === anunciado) return;
   anunciado = nome; if (!s) return;
-  $('#dCaso dl').replaceChildren(...['Culpado', 'Arma', 'Local'].flatMap((t, i) => [el('dt', '', t), el('dd', '', s[i])]));
+  $('#dCaso dl').replaceChildren(...['Culpado', 'Arma', 'Local'].flatMap((t, i) => {
+    const k = Object.keys(ABAS)[i], d = el('dd'); d.innerHTML = icone(iconeDe(k, e[k].find(c => c.nome === s[i]))); d.append(s[i]);
+    return [el('dt', '', t), d];
+  }));
   abrirJanela('#dCaso');
 }
 function abrirJanela(id) { $(id).returnValue = ''; $(id).showModal(); $(id).scrollTop = 0; }
@@ -556,6 +651,8 @@ function colar() {
   const criar = el('button', '', 'Nova nota'); criar.id = 'criar'; criar.onclick = () => editarNota(null);
   $('#quadro').replaceChildren(...e.notas.map(n => {
     const b = el('button', 'bloco' + (n === nasceu ? ' nasce' : n === solto ? ' solto' : '')); b.append(el('span', '', n.t));
+    // Nota que começa com o nome de uma carta ganha o ícone dela.
+    for (const k in ABAS) { const c = e[k].find(c => n.t === c.nome || n.t.startsWith(c.nome + '\n')); if (c) { b.insertAdjacentHTML('beforeend', icone(iconeDe(k, c))); break; } }
     const por = () => { b.style.cssText = `--x:${n.x};--y:${n.y};--r:${n.r}deg;--cor:${(CORES[n.cor] || CORES[0])[1]}`; };
     por();
     let ini = null, moveu = false;
@@ -609,10 +706,10 @@ $('#dBloco').onclose = () => {
 };
 
 // ---- Arrastar o nome de uma carta para Palpites ou Notas ----
-let arrasto = null, espera = null;
+let arrasto = null, espera = null, largou = 0;
 function pegar() {
   clearTimeout(espera.t); arrasto = espera; espera = null;
-  arrasto.carta = el('div', '', arrasto.nome); arrasto.carta.id = 'carta'; document.body.append(arrasto.carta);
+  arrasto.carta = el('div'); arrasto.carta.innerHTML = arrasto.de.querySelector('.ico').outerHTML; arrasto.carta.append(arrasto.nome); arrasto.carta.id = 'carta'; document.body.append(arrasto.carta);
   arrasto.de.classList.add('saiu'); document.body.classList.add('arrastando'); navigator.vibrate?.(15);
   levar(arrasto.x, arrasto.y);
 }
@@ -626,7 +723,7 @@ function levar(x, y) {
 function largar(vale) {
   if (espera) clearTimeout(espera.t); espera = null;
   if (!arrasto) return;
-  const { carta, alvo, de, nome, k, x, y } = arrasto; arrasto = null;
+  const { carta, alvo, de, nome, k, x, y } = arrasto; arrasto = null; largou = Date.now();
   const r = (vale && alvo || de).getBoundingClientRect();
   alvo?.classList.remove('alvo'); de.classList.remove('saiu'); document.body.classList.remove('arrastando');
   const fim = vale && alvo ? [x, y, .3] : [r.left + r.width / 2, r.top + r.height, 1];
@@ -659,6 +756,26 @@ addEventListener('pointercancel', ev => { if (ev.pointerId === (arrasto || esper
 document.addEventListener('touchmove', ev => { if (arrasto) ev.preventDefault(); }, { passive: false });
 $('#pasta').addEventListener('contextmenu', ev => { if (ev.target.closest('.nome, .bloco')) ev.preventDefault(); });
 
+// ---- Biblioteca de ícones ----
+let alvoIcone = null;
+function escolherIcone(k, r) {
+  alvoIcone = [k, r]; const c = e[k][r], atual = iconeDe(k, c);
+  $('#tIcone').textContent = c.nome;
+  $('#galeria').replaceChildren(...[k, ...Object.keys(ABAS).filter(g => g !== k)].flatMap(g => {
+    const d = el('div');
+    d.append(...Object.keys(ICONES).filter(i => ICONES[i][0] === g).map(i => {
+      const b = el('button'); b.value = i; b.innerHTML = icone(i); b.append(ICONES[i][1]); b.setAttribute('aria-pressed', i === atual); return b;
+    }));
+    return [el('h3', '', ABAS[g]), d];
+  }));
+  abrirJanela('#dIcone');
+}
+$('#dIcone').onclose = () => {
+  const v = $('#dIcone').returnValue, [k, r] = alvoIcone;
+  if (!v || (v === 'auto' ? !e[k][r].i : v === e[k][r].i)) return;
+  mudar(() => { if (v === 'auto') delete e[k][r].i; else e[k][r].i = v; }); avisar('Ícone trocado');
+};
+
 // ---- Janelas ----
 $('#novo').onclick = () => abrirJanela('#dNovo');
 $('#dNovo').onclose = () => {
@@ -672,7 +789,7 @@ $('#cartas').onclick = () => {
   eu.onchange = () => $('#escolha').replaceChildren(...Object.entries(ABAS).map(([k, titulo]) => {
     const g = el('fieldset'); g.append(el('legend', '', titulo), ...e[k].map(c => {
       const l = el('label'), i = el('input'); i.type = 'checkbox'; i.name = k; i.value = c.nome; i.checked = c.m[eu.value] === 2;
-      l.append(i, el('span', '', c.nome)); return l;
+      const t = el('span'); t.innerHTML = icone(iconeDe(k, c)); t.append(c.nome); l.append(i, t); return l;
     }));
     return g;
   }));
@@ -703,7 +820,7 @@ $('#dNomes').onclose = () => {
     const novo = (antigos, d, novos, nome) => { const i = d.indexOf(antigos.indexOf(nome)); return nome && antigos.includes(nome) && i >= 0 ? novos[i] : nome; };
     Object.keys(ABAS).forEach((k, n) => {
       const antigos = e[k].map(c => c.nome), nomes = linhas(campos[k].value), dc = origem(antigos, nomes);
-      e[k] = nomes.map((nome, i) => ({ nome, m: dj.map(j => e[k][dc[i]]?.m[j] ?? 0) }));
+      e[k] = nomes.map((nome, i) => ({ nome, i: e[k][dc[i]]?.i, m: dj.map(j => e[k][dc[i]]?.m[j] ?? 0) }));
       e.palpites.forEach(p => p.cartas[n] = novo(antigos, dc, nomes, p.cartas[n]));
     });
     e.palpites.forEach(p => { p.quem = novo(e.jogadores, dj, jogadores, p.quem); p.mostrou = novo(e.jogadores, dj, jogadores, p.mostrou); });
@@ -763,10 +880,11 @@ function imagem() {
     e[k].forEach((carta, r) => {
       const culpado = s[r] === 'culpado', fora = s[r] === 'fora';
       fonte(culpado ? 700 : 500, 32);
-      const larg = Math.min(x.measureText(carta.nome).width, x0 - M - 40);
-      txt(carta.nome, fora ? '#5B696B' : '#1F292B', M + 14, y + 36, x0 - M - 40);
-      if (fora) ret('#C0241C', M + 10, y + 25, larg + 8, 3);
-      if (culpado) { x.strokeStyle = '#C0241C'; x.lineWidth = 4; x.beginPath(); x.ellipse(M + 14 + larg / 2, y + 25, larg / 2 + 14, 23, -.01, 0, 7); x.stroke(); }
+      const nx = M + 56, larg = Math.min(x.measureText(carta.nome).width, x0 - nx - 20);
+      traco(ICONES[iconeDe(k, carta)][3], fora ? '#5B696B' : '#1F292B', 1.7, M + 10, y + 8, 1.4);
+      txt(carta.nome, fora ? '#5B696B' : '#1F292B', nx, y + 36, x0 - nx - 20);
+      if (fora) ret('#C0241C', nx - 4, y + 25, larg + 8, 3);
+      if (culpado) { x.strokeStyle = '#C0241C'; x.lineWidth = 4; x.beginPath(); x.ellipse(nx + larg / 2, y + 25, larg / 2 + 14, 23, -.01, 0, 7); x.stroke(); }
       carta.m.forEach((v, i) => TRACOS[v].forEach(d => traco(d, ['', '#C0241C', '#2342B0', '#1F292B'][v], 3.4, x0 + (i + .5) * COL - 15, y + 10, 1.2)));
       y += LIN; ret('#C3D3D2', M, y - 1, L - 2 * M, 1);
     });
@@ -790,7 +908,7 @@ $('#exportar').onclick = async () => {
 // O botão voltar do Android fecha a janela aberta antes de sair
 function voltar() { const d = $('dialog[open]'); d?.close(''); return !!d; }
 
-$('#legenda').innerHTML = [1, 2, 3].map(v => `<span>${marca(v)}${SENTIDO[v]}</span>`).join('') + '<span>Segure um nome para arrastar</span>';
+$('#legenda').innerHTML = [1, 2, 3].map(v => `<span>${marca(v)}${SENTIDO[v]}</span>`).join('') + '<span>Nome: segure para arrastar, toque para trocar o ícone</span>';
 atualizar();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>
