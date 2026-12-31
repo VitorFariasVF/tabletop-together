@@ -2,7 +2,7 @@
 
 # Tabletop Together
 
-Placar da noite de jogos de tabuleiro: amigos, partidas, rodadas, vitórias e resumo da noite. Inclui o Caso Aberto, um bloco de anotações para jogo de detetive.
+Placar da noite de jogos de tabuleiro: dia de jogo com convite, catálogo de jogos, sorteio, amigos, partidas, rodadas, vitórias e resumo do dia. Inclui o Caso Aberto, um bloco de anotações para jogo de detetive.
 
 **Abrir:** https://vitorfariasvf.github.io/tabletop-together/
 
