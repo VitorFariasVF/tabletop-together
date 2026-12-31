@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caso Aberto</title>
+<meta name="description" content="Bloco de anotações para jogo de detetive de tabuleiro">
+<meta name="theme-color" content="#17343A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+:root {
+  --petroleo: #17343A; --petroleo-claro: #2A5059; --pasta: #DDA63A; --pasta-escura: #B98420;
+  --folha: #F2F5EE; --pauta: #C3D3D2; --grafite: #1F292B; --apagado: #5B696B;
+  --caneta: #2342B0; --carimbo: #C0241C;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--petroleo); -webkit-text-size-adjust: 100%; }
+body {
+  font: 500 17px/1.3 "sans-serif-condensed", "Roboto Condensed", "Avenir Next Condensed", Bahnschrift, "Arial Narrow", sans-serif;
+  font-stretch: condensed; color: var(--grafite);
+  max-width: 620px; height: 100vh; height: 100dvh; margin: auto; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+}
+button, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #4C8DFF; outline-offset: -3px; }
+
+header { display: flex; align-items: center; gap: 10px; padding: 12px 6px 14px; color: var(--folha); }
+header svg { width: 40px; height: 40px; }
+h1 { font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+
+/* Pasta com abas */
+#abas { display: flex; gap: 3px; }
+#abas button {
+  flex: 1; padding: 11px 2px 13px; margin-bottom: -4px; font-weight: 700;
+  background: var(--pasta-escura); border-radius: 9px 9px 0 0; transform: translateY(5px); transition: transform .18s, background .18s;
+}
+#abas button[aria-pressed=true] { background: var(--pasta); transform: none; }
+#pasta { position: relative; flex: 1; min-height: 0; display: flex; background: var(--pasta); padding: 9px 9px 0; }
+#folha { flex: 1; overflow-y: auto; overscroll-behavior: contain; background: var(--folha); padding-bottom: 14px; }
+#folha.troca { animation: folha .22s ease-out; }
+
+.linha { display: grid; grid-template-columns: minmax(100px, 1fr) repeat(var(--n), minmax(0, 42px)); border-bottom: 1px solid var(--pauta); }
+.topo { position: sticky; top: 0; z-index: 2; background: var(--folha); border-bottom: 2px solid var(--grafite); }
+.topo span {
+  writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; align-self: end;
+  height: 84px; padding-top: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px;
+}
+.nome { position: relative; align-self: center; justify-self: start; margin-left: 8px; padding: 4px 6px; line-height: 1.1; transition: color .2s; overflow-wrap: anywhere; }
+.nome span { background: linear-gradient(var(--carimbo), var(--carimbo)) 0 55% / 0 2px no-repeat; transition: background-size .25s ease-out; }
+.nome::after { content: ""; position: absolute; inset: -4px -6px; border: 3px solid var(--carimbo); border-radius: 52% 46% 55% 44% / 60% 48% 56% 50%; transform: rotate(-2deg); clip-path: inset(-4px 110% -4px -4px); transition: clip-path .5s ease-out; }
+.fora .nome { color: var(--apagado); }
+.fora .nome span { background-size: 100% 2px; }
+.culpado .nome { font-weight: 700; }
+.culpado .nome::after { clip-path: inset(-4px); }
+.cela { height: 46px; border-left: 1px solid var(--pauta); display: grid; place-items: center; padding: 0; }
+.cela:active { background: #DCE6E2; }
+.marca { width: 25px; height: 25px; fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.m1 { stroke: var(--carimbo); } .m2 { stroke: var(--caneta); } .m3 { stroke: var(--grafite); }
+.nova path { stroke-dasharray: 1; animation: risco .2s ease-out both; }
+.nova path + path { animation-delay: .12s; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 14px 0; font-size: 15px; color: var(--apagado); }
+.legenda span { display: flex; align-items: center; gap: 5px; }
+.legenda .marca { width: 17px; height: 17px; }
+
+#notas {
+  display: block; width: 100%; height: 100%; border: 0; border-radius: 0; resize: none; padding: 7px 16px; outline-offset: -4px;
+  font-size: 18px; line-height: 34px; background: linear-gradient(transparent 33px, var(--pauta) 33px) 0 7px / 100% 34px local;
+}
+#notas::placeholder { color: var(--apagado); }
+
+footer { display: flex; gap: 8px; padding: 10px 0; background: var(--petroleo); }
+footer button, dialog button { flex: 1; min-height: 48px; padding: 6px; font-weight: 700; border-radius: 5px; color: var(--folha); background: var(--petroleo-claro); }
+footer button:active, dialog button:active { transform: translateY(2px); }
+footer .principal, dialog .principal { background: var(--pasta); color: var(--grafite); }
+
+dialog { width: min(560px, calc(100% - 24px)); max-height: calc(100% - 32px); margin: auto; border: 0; border-top: 9px solid var(--pasta); padding: 18px; background: var(--folha); color: var(--grafite); }
+dialog[open] { animation: folha .22s ease-out; }
+dialog::backdrop { background: rgb(8 24 28 / .75); }
+dialog h2 { font-size: 23px; line-height: 1.15; margin-bottom: 6px; }
+dialog label { display: block; margin-top: 14px; font-weight: 700; }
+dialog textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--apagado); border-radius: 3px; background: #fff; font-weight: 500; resize: vertical; }
+dialog .acoes { display: flex; gap: 8px; margin-top: 18px; }
+dialog button { color: var(--folha); }
+
+#aviso { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 16px; background: var(--grafite); color: var(--folha); border-radius: 5px; transition: .2s; width: max-content; max-width: 90%; }
+#aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+
+/* Abertura: a lupa cai, o ✕ é riscado e a pasta sobe */
+header svg { animation: lupa .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+header svg .x { stroke-dasharray: 1; animation: risco .18s .42s ease-out both; }
+header svg .x + .x { animation-delay: .56s; }
+#abas, #pasta { animation: pasta .5s .3s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes lupa { from { opacity: 0; transform: translate(-14px, -30px) rotate(-50deg) scale(1.5); } }
+@keyframes risco { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pasta { from { transform: translateY(100vh); } }
+@keyframes folha { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true">
+    <path d="M64 64 86 86" stroke="#DDA63A" stroke-width="14"/>
+    <circle cx="42" cy="42" r="30" fill="#F2F5EE" stroke="#DDA63A" stroke-width="9"/>
+    <path class="x" pathLength="1" d="M31 31 53 53" stroke="#C0241C" stroke-width="8"/>
+    <path class="x" pathLength="1" d="M53 31 31 53" stroke="#C0241C" stroke-width="8"/>
+  </svg>
+  <h1>Caso Aberto</h1>
+</header>
+<nav id="abas" aria-label="Partes do bloco"></nav>
+<main id="pasta"><div id="folha"></div></main>
+<footer>
+  <button id="novo">Novo jogo</button>
+  <button id="editar">Editar nomes</button>
+  <button id="exportar" class="principal">Exportar</button>
+</footer>
+
+<dialog id="dNovo" aria-labelledby="tNovo"><form method="dialog">
+  <h2 id="tNovo">Começar um novo jogo?</h2>
+  <p>As marcas e as notas serão apagadas. Os nomes continuam.</p>
+  <div class="acoes"><button>Cancelar</button><button class="principal" value="ok">Apagar e começar</button></div>
+</form></dialog>
+
+<dialog id="dNomes" aria-labelledby="tNomes"><form method="dialog">
+  <h2 id="tNomes">Editar nomes</h2>
+  <p>Escreva um nome por linha, igual ao seu jogo.</p>
+  <label>Jogadores (até 8)<textarea name="jogadores" rows="4"></textarea></label>
+  <label>Suspeitos<textarea name="suspeitos" rows="8"></textarea></label>
+  <label>Armas<textarea name="armas" rows="8"></textarea></label>
+  <label>Locais<textarea name="locais" rows="11"></textarea></label>
+  <div class="acoes"><button>Cancelar</button><button class="principal" value="ok">Salvar nomes</button></div>
+</form></dialog>
+<div id="aviso" role="status"></div>
+
+<script id="logica">
+const ABAS = { suspeitos: 'Suspeitos', armas: 'Armas', locais: 'Locais' };
+const PADRAO = {
+  jogadores: ['Eu', 'Jogador 2', 'Jogador 3', 'Jogador 4'],
+  suspeitos: ['Dona Branca', 'Dona Violeta', 'Mordomo James', 'Sargento Bigode', 'Senhor Marinho', 'Senhorita Rosa', 'Sérgio Soturno', 'Tony Gourmet'],
+  armas: ['Arma química', 'Espingarda', 'Faca', 'Pá', 'Pé de cabra', 'Soco inglês', 'Tesoura', 'Veneno'],
+  locais: ['Banco', 'Boate', 'Cemitério', 'Estação de trem', 'Floricultura', 'Hospital', 'Hotel', 'Mansão', 'Praça central', 'Prefeitura', 'Restaurante'],
+};
+// Marcas de cada carta, uma por jogador: 0 vazio, 1 não tem, 2 tem, 3 dúvida
+const zerar = (nomes, n) => nomes.map(nome => ({ nome, m: Array(n).fill(0) }));
+
+// Uma carta está fora quando alguém a tem; é a do crime quando ninguém a tem ou quando só ela sobrou.
+function situacao(cartas) {
+  const fora = cartas.map(c => c.m.includes(2));
+  const sobrou = cartas.length > 1 && fora.filter(f => !f).length === 1;
+  return cartas.map((c, i) => fora[i] ? 'fora' : sobrou || c.m.every(x => x === 1) ? 'culpado' : '');
+}
+// De onde vem cada nome novo: o mesmo nome antigo ou, se o antigo daquela linha sumiu (renomeado), a mesma posição.
+function origem(antigos, novos) {
+  return novos.map((n, i) => {
+    const j = antigos.indexOf(n);
+    return j >= 0 ? j : i < antigos.length && !novos.includes(antigos[i]) ? i : -1;
+  });
+}
+function linhas(texto, max) {
+  return [...new Set(texto.split('\n').map(l => l.trim()).filter(Boolean))].slice(0, max);
+}
+function valido(e) {
+  return !!e && typeof e.notas === 'string' && Array.isArray(e.jogadores) && e.jogadores.length > 0 &&
+    Object.keys(ABAS).every(k => Array.isArray(e[k]) && e[k].length > 0 &&
+      e[k].every(c => typeof c.nome === 'string' && Array.isArray(c.m) && c.m.length === e.jogadores.length));
+}
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const TRACOS = [[], ['M5 5 20 20', 'M20 5 5 20'], ['M4 13 10 20 21 5'], ['M7 8C7 2 18 2 18 8 18 12 12.500 11.500 12.500 16', 'M12.500 21.500v.01']];
+const SENTIDO = ['sem marca', 'não tem', 'tem', 'dúvida'];
+const CHAVE = 'caso-aberto';
+
+function novoEstado() {
+  const e = { jogadores: PADRAO.jogadores, notas: '' };
+  for (const k in ABAS) e[k] = zerar(PADRAO[k], e.jogadores.length);
+  return e;
+}
+let e, aba = 'suspeitos';
+try { e = JSON.parse(localStorage.getItem(CHAVE)); } catch {}
+if (!valido(e)) e = novoEstado();
+
+function salvar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(e)); }
+  catch { avisar('Não foi possível salvar neste navegador. Exporte antes de fechar.'); }
+}
+function avisar(texto) {
+  $('#aviso').textContent = texto; $('#aviso').classList.add('ver');
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => $('#aviso').classList.remove('ver'), 3500);
+}
+const marca = (v, nova) => v ? `<svg class="marca m${v} ${nova ? 'nova' : ''}" viewBox="0 0 25 25" aria-hidden="true">${TRACOS[v].map(d => `<path pathLength="1" d="${d}"/>`).join('')}</svg>` : '';
+function el(tag, classe, texto) {
+  const x = document.createElement(tag); x.className = classe; if (texto) x.textContent = texto; return x;
+}
+
+function desenhar() {
+  $('#abas').replaceChildren(...Object.entries({ ...ABAS, notas: 'Notas' }).map(([k, nome]) => {
+    const b = el('button', '', nome);
+    b.setAttribute('aria-pressed', k === aba);
+    b.onclick = () => {
+      aba = k; desenhar(); $('#folha').scrollTop = 0;
+      $('#abas [aria-pressed=true]').focus({ preventScroll: true });
+      $('#folha').classList.remove('troca'); void $('#folha').offsetWidth; $('#folha').classList.add('troca');
+    };
+    return b;
+  }));
+  const folha = $('#folha');
+  if (aba === 'notas') {
+    const t = el('textarea'); t.id = 'notas'; t.value = e.notas;
+    t.placeholder = 'Palpites, quem mostrou carta para quem…'; t.setAttribute('aria-label', 'Notas');
+    t.oninput = () => { e.notas = t.value; salvar(); };
+    return folha.replaceChildren(t);
+  }
+  folha.style.setProperty('--n', e.jogadores.length);
+  const topo = el('div', 'linha topo');
+  topo.append(el('i', ''), ...e.jogadores.map(j => el('span', '', j)));
+  const itens = e[aba].map(c => {
+    const l = el('div', 'linha');
+    const nome = el('div', 'nome'); nome.append(el('span', '', c.nome));
+    l.append(nome, ...e.jogadores.map((j, i) => {
+      const b = el('button', 'cela');
+      const pintar = nova => { b.innerHTML = marca(c.m[i], nova); b.setAttribute('aria-label', `${c.nome}, ${j}: ${SENTIDO[c.m[i]] || SENTIDO[0]}`); };
+      b.onclick = () => { c.m[i] = (c.m[i] + 1) % 4; pintar(true); situar(); salvar(); };
+      pintar(); return b;
+    }));
+    return l;
+  });
+  const situar = () => situacao(e[aba]).forEach((s, i) => itens[i].className = 'linha ' + s);
+  situar();
+  const legenda = el('div', 'legenda');
+  legenda.innerHTML = [1, 2, 3].map(v => `<span>${marca(v)}${SENTIDO[v]}</span>`).join('') + '<span>Toque de novo para trocar a marca</span>';
+  folha.replaceChildren(topo, ...itens, legenda);
+}
+
+$('#novo').onclick = () => { $('#dNovo').returnValue = ''; $('#dNovo').showModal(); };
+$('#dNovo').onclose = () => {
+  if ($('#dNovo').returnValue !== 'ok') return;
+  for (const k in ABAS) e[k].forEach(c => c.m.fill(0));
+  e.notas = ''; salvar(); desenhar(); avisar('Novo jogo começado');
+};
+
+const campos = $('#dNomes form').elements;
+$('#editar').onclick = () => {
+  campos.jogadores.value = e.jogadores.join('\n');
+  for (const k in ABAS) campos[k].value = e[k].map(c => c.nome).join('\n');
+  $('#dNomes').returnValue = ''; $('#dNomes').showModal(); $('#dNomes').scrollTop = 0;
+};
+$('#dNomes form').onsubmit = ev => {
+  if (ev.submitter?.value !== 'ok') return;
+  const vazio = ['jogadores', ...Object.keys(ABAS)].find(k => !linhas(campos[k].value).length);
+  if (vazio) { ev.preventDefault(); campos[vazio].setCustomValidity('Escreva pelo menos um nome.'); campos[vazio].reportValidity(); }
+};
+$('#dNomes form').oninput = ev => ev.target.setCustomValidity('');
+$('#dNomes').onclose = () => {
+  if ($('#dNomes').returnValue !== 'ok') return;
+  const jogadores = linhas(campos.jogadores.value, 8), dj = origem(e.jogadores, jogadores);
+  for (const k in ABAS) {
+    const nomes = linhas(campos[k].value), dc = origem(e[k].map(c => c.nome), nomes);
+    e[k] = nomes.map((nome, i) => ({ nome, m: dj.map(j => e[k][dc[i]]?.m[j] ?? 0) }));
+  }
+  e.jogadores = jogadores; salvar(); desenhar(); avisar('Nomes salvos');
+};
+
+// Imagem com o bloco inteiro
+function imagem() {
+  const L = 1080, M = 50, LIN = 50, COL = Math.min(76, 560 / e.jogadores.length), n = e.jogadores.length;
+  const FONTE = getComputedStyle(document.body).fontFamily, c = document.createElement('canvas'), x = c.getContext('2d');
+  const fonte = (p, t) => x.font = `${p} ${t}px ${FONTE}`;
+  fonte(500, 32);
+  const notas = [];
+  if (e.notas.trim()) for (const par of e.notas.trim().split('\n')) {
+    let l = '';
+    for (const ch of par) {
+      if (x.measureText(l + ch).width > L - 2 * M - 40) {
+        const corte = l.lastIndexOf(' ') + 1 || l.length;
+        notas.push(l.slice(0, corte)); l = l.slice(corte);
+      }
+      l += ch;
+    }
+    notas.push(l);
+  }
+  const grupos = Object.keys(ABAS), total = grupos.reduce((s, k) => s + e[k].length, 0);
+  c.width = L;
+  c.height = 330 + grupos.length * 82 + total * LIN + (notas.length ? 90 + notas.length * 44 : 0) + M;
+  const ret = (cor, ...r) => { x.fillStyle = cor; x.fillRect(...r); };
+  const txt = (t, cor, px, py, max) => { x.fillStyle = cor; x.fillText(t, px, py, max); };
+  ret('#17343A', 0, 0, L, c.height); ret('#DDA63A', 0, 130, L, c.height); ret('#F2F5EE', 25, 155, L - 50, c.height - 180);
+  x.lineCap = x.lineJoin = 'round';
+  const traco = (d, cor, esp, px, py, esc) => { x.save(); x.translate(px, py); x.scale(esc, esc); x.strokeStyle = cor; x.lineWidth = esp; x.stroke(new Path2D(d)); x.restore(); };
+  traco('M64 64 86 86', '#DDA63A', 14, M, 22, .9);
+  x.fillStyle = '#F2F5EE'; x.beginPath(); x.arc(M + 38, 60, 27, 0, 7); x.fill();
+  traco('M72 42A30 30 0 1 1 12 42 30 30 0 1 1 72 42', '#DDA63A', 9, M, 22, .9);
+  traco('M31 31 53 53M53 31 31 53', '#C0241C', 8, M, 22, .9);
+  fonte(700, 56); txt('Caso Aberto', '#F2F5EE', M + 100, 84);
+  fonte(500, 30); x.textAlign = 'right'; txt(new Date().toLocaleDateString('pt-BR'), '#F2F5EE', L - M, 82); x.textAlign = 'left';
+  const x0 = L - M - n * COL;
+  fonte(500, 28);
+  e.jogadores.forEach((j, i) => { x.save(); x.translate(x0 + (i + .5) * COL + 9, 318); x.rotate(-Math.PI / 2); txt(j, '#1F292B', 0, 0, 145); x.restore(); });
+  let y = 330;
+  for (const k of grupos) {
+    fonte(700, 38); txt(ABAS[k], '#1F292B', M, y + 60); y += 78;
+    ret('#1F292B', M, y, L - 2 * M, 3); y += 4;
+    const s = situacao(e[k]);
+    e[k].forEach((carta, r) => {
+      const culpado = s[r] === 'culpado', fora = s[r] === 'fora';
+      fonte(culpado ? 700 : 500, 32);
+      const larg = Math.min(x.measureText(carta.nome).width, x0 - M - 40);
+      txt(carta.nome, fora ? '#5B696B' : '#1F292B', M + 14, y + 36, x0 - M - 40);
+      if (fora) ret('#C0241C', M + 10, y + 25, larg + 8, 3);
+      if (culpado) { x.strokeStyle = '#C0241C'; x.lineWidth = 4; x.beginPath(); x.ellipse(M + 14 + larg / 2, y + 25, larg / 2 + 14, 23, -.01, 0, 7); x.stroke(); }
+      carta.m.forEach((v, i) => TRACOS[v].forEach(d => traco(d, ['', '#C0241C', '#2342B0', '#1F292B'][v], 3.4, x0 + (i + .5) * COL - 15, y + 10, 1.2)));
+      y += LIN; ret('#C3D3D2', M, y - 1, L - 2 * M, 1);
+    });
+  }
+  if (notas.length) { fonte(700, 38); txt('Notas', '#1F292B', M, y + 60); fonte(500, 32); notas.forEach((l, i) => txt(l, '#1F292B', M + 14, y + 112 + i * 44)); }
+  return c;
+}
+$('#exportar').onclick = async () => {
+  try {
+    const c = imagem();
+    if (window.Android) return Android.compartilhar(c.toDataURL('image/png').split(',')[1]);
+    const blob = await new Promise(r => c.toBlob(r));
+    const arq = new File([blob], 'caso-aberto.png', { type: 'image/png' });
+    // No computador baixa direto; no celular abre o menu de compartilhar.
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [arq] })) return await navigator.share({ files: [arq] });
+    const a = el('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    avisar('Imagem do bloco exportada');
+  } catch (erro) { if (erro.name !== 'AbortError') avisar('Não foi possível exportar. Tente de novo.'); }
+};
+// O botão voltar do Android fecha a janela aberta antes de sair
+function voltar() { const d = $('dialog[open]'); d?.close(''); return !!d; }
+
+desenhar();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

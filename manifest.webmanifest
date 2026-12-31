@@ -1,0 +1,10 @@
+{
+  "name": "Caso Aberto",
+  "short_name": "Caso Aberto",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#17343A",
+  "theme_color": "#17343A",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
